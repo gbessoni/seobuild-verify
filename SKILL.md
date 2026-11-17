@@ -1,6 +1,6 @@
 ---
 name: seobuild-verify
-version: "1.1.0"
+version: "1.1.1"
 description: >
   Resolve {{VERIFY}}, {{RESEARCH NEEDED}}, {{SOURCE NEEDED}}, {{MANUAL CHECK}},
   {{FACT CHECK}}, {{CITATION NEEDED}}, and any other {{UPPERCASE LABEL: ...}}
@@ -138,7 +138,7 @@ This outputs JSON:
 
 The parser recognizes **any** `{{UPPERCASE LABEL: claim | source}}` tag, not just
 `VERIFY`. This includes `MANUAL CHECK`, `FACT CHECK`, `CITATION NEEDED`, `CITE`,
-`CONFIRM`, `TODO`, etc. — so rerunning the skill on a partially-verified page
+`CONFIRM`, `TODO`, etc. -- so rerunning the skill on a partially-verified page
 re-attempts every outstanding tag (including `MANUAL CHECK` tags this skill
 wrote in a previous run).
 
@@ -223,18 +223,41 @@ Before: The garage daily rate is {{VERIFY: $20 | County Parking Rates PDF}}.
 After:  The garage daily rate is $25<!-- source: https://example.gov/parking-rates | corrected from: $20 -->.
 ```
 
+### Visible source attribution (v1.1.1, pairs with seobuild-onpage v2.5.0+)
+
+The HTML comment is an audit trail, and readers and answer engines never see
+it. seobuild-onpage v2.5.0 requires every major claim to **name its source in
+the visible prose and link to it**. So before writing a replacement, read the
+sentence the tag sits in:
+
+- **The sentence already names the source in visible text** (for example
+  "According to the county parking authority, the daily rate is ..."): replace
+  the tag with the data plus the comment, as above, and make sure the named
+  source is linked to the verified URL. Do not add a second attribution.
+- **It does not**: add a short visible attribution with a link next to the
+  data, and keep the comment.
+
+```
+Before: The garage daily rate is {{VERIFY: $20 | County Parking Rates PDF}}.
+After:  The garage daily rate is $20, per the [county parking rate schedule](https://example.gov/parking-rates)<!-- source: https://example.gov/parking-rates -->.
+```
+
+Name the publisher or the document, never "this source" or a bare URL. The
+attribution counts toward the page's five-plus outbound citations. Never add an
+attribution to a source you did not open and confirm.
+
 ### For UNVERIFIED claims:
 
 Replace the tag with a manual-check tag, appending to prior attempts if the
 input was already a `{{MANUAL CHECK}}` tag (do not overwrite earlier `tried:`
-notes — append with `;`):
+notes -- append with `;`):
 ```
 {{MANUAL CHECK: [claim] | tried: [brief description of what was searched]}}
 ```
 
 On a **re-run**, `MANUAL CHECK` tags are re-parsed and re-attempted. Only leave
 a tag as `MANUAL CHECK` after exhausting Steps 1–5 again. If you have attempted
-twice with no result, that is acceptable — flag in the report and move on.
+twice with no result, that is acceptable -- flag in the report and move on.
 
 Example:
 ```

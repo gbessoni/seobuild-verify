@@ -122,7 +122,7 @@ def apply_replacements(filepath: str, replacements_json: str):
     Each replacement object:
     {
         "raw": "{{VERIFY: ...}}",
-        "replacement": "new text<!-- source: URL -->",
+        "replacement": "new text, per the [publisher](URL)<!-- source: URL -->",
         "line": 42
     }
     """
